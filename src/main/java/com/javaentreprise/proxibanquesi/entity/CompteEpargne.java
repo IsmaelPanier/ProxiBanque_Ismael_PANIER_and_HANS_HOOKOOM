@@ -7,7 +7,6 @@ import jakarta.persistence.Entity;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 
-/** Compte rémunéré, sans découvert autorisé. */
 @Entity
 @DiscriminatorValue("EPARGNE")
 public class CompteEpargne extends Compte {

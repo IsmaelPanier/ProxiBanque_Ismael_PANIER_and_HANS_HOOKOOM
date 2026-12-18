@@ -11,7 +11,6 @@ import java.util.List;
 @Entity
 @DiscriminatorValue("GERANT")
 public class Gerant extends Employe {
-    // Relation « responsable de » du diagramme.
     @OneToMany
     @JoinColumn(name = "gerant_id")
     private List<Conseiller> conseillers = new ArrayList<>();

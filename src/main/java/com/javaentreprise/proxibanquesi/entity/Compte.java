@@ -61,7 +61,6 @@ public abstract class Compte {
         solde = nouveauSolde;
     }
 
-    /** Aucun découvert par défaut ; redéfini par les comptes qui en autorisent un. */
     protected BigDecimal getDecouvertAutorise() {
         return BigDecimal.ZERO;
     }

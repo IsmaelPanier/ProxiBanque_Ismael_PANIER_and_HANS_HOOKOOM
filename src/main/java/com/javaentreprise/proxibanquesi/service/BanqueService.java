@@ -19,7 +19,6 @@ public class BanqueService {
         return compteRepository.findById(numero).orElseThrow();
     }
 
-    /** Les soldes modifiés sont enregistrés par JPA à la fin de la transaction. */
     @Transactional
     public void effectuerVirement(String numeroSource, String numeroDestination, BigDecimal montant) {
         Compte source = consulterCompte(numeroSource);

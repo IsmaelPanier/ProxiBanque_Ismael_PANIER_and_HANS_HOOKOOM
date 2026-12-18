@@ -11,7 +11,6 @@ import org.springframework.stereotype.Component;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 
-/** Crée 2 comptes de démo au premier démarrage si la base vide. */
 @Component
 public class DonneesDemo implements CommandLineRunner {
     private final ClientRepository clientRepository;
