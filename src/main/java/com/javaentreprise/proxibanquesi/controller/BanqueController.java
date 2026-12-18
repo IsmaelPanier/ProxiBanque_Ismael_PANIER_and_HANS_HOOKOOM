@@ -1,8 +1,6 @@
 package com.javaentreprise.proxibanquesi.controller;
 
 import com.javaentreprise.proxibanquesi.service.BanqueService;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -15,11 +13,6 @@ public class BanqueController {
 
     public BanqueController(BanqueService banqueService) {
         this.banqueService = banqueService;
-    }
-
-    @GetMapping("/comptes/{numero}")
-    public CompteResponse consulterCompte(@PathVariable("numero") String numero) {
-        return CompteResponse.de(banqueService.consulterCompte(numero));
     }
 
     @PostMapping("/virements")

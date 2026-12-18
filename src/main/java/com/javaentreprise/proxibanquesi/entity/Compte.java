@@ -86,6 +86,15 @@ public abstract class Compte {
         return dateOuverture;
     }
 
+    public void modifier(BigDecimal solde, LocalDate dateOuverture) {
+        if (solde == null || solde.scale() > 2 ||
+                solde.compareTo(getDecouvertAutorise().negate()) < 0) {
+            throw new IllegalArgumentException("Solde invalide");
+        }
+        this.solde = solde;
+        this.dateOuverture = dateOuverture;
+    }
+
     public Client getClient() {
         return client;
     }

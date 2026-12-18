@@ -6,7 +6,6 @@ import com.javaentreprise.proxibanquesi.entity.CompteEpargne;
 import com.javaentreprise.proxibanquesi.entity.TypeClient;
 import com.javaentreprise.proxibanquesi.repository.ClientRepository;
 import com.javaentreprise.proxibanquesi.repository.CompteRepository;
-import jakarta.servlet.ServletException;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -22,9 +21,10 @@ import java.math.BigDecimal;
 import java.time.LocalDate;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -60,19 +60,19 @@ class VirementApiTest {
 
     @Test
     void virementRefuseConserveLesSoldes() throws Exception {
-        assertThrows(ServletException.class, () -> virer("B", "A", "500.01"));
+        virer("B", "A", "500.01").andExpect(status().isConflict());
         verifierSoldes("2000.00", "500.00");
     }
 
     @Test
     void montantNegatifRefuse() throws Exception {
-        assertThrows(ServletException.class, () -> virer("A", "B", "-1"));
+        virer("A", "B", "-1").andExpect(status().isBadRequest());
         verifierSoldes("2000.00", "500.00");
     }
 
     @Test
     void compteInconnuRefuse() throws Exception {
-        assertThrows(ServletException.class, () -> virer("A", "INCONNU", "10"));
+        virer("A", "INCONNU", "10").andExpect(status().isNotFound());
         verifierSoldes("2000.00", "500.00");
     }
 
@@ -81,6 +81,37 @@ class VirementApiTest {
         Client client = clientRepository.findById(clientId).orElseThrow();
         assertEquals("A", client.getCompteCourant().getNumero());
         assertEquals("B", client.getCompteEpargne().getNumero());
+    }
+
+    @Test
+    void crudDesComptes() throws Exception {
+        Client nouveau = new Client("Petit", "Lou", null, null, null, null, TypeClient.PARTICULIER);
+        long nouveauId = clientRepository.save(nouveau).getId();
+        mvc.perform(post("/api/comptes")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("""
+                        {"numero":"X","type":"COURANT","clientId":%d,"solde":100,"dateOuverture":"2024-01-01"}
+                        """.formatted(nouveauId)))
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.numero").value("X"));
+        mvc.perform(get("/api/comptes"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$[?(@.numero == 'X')]").exists());
+        mvc.perform(post("/api/comptes")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("""
+                        {"numero":"Y","type":"COURANT","clientId":%d,"solde":100,"dateOuverture":"2024-01-01"}
+                        """.formatted(nouveauId)))
+                .andExpect(status().isConflict());
+        mvc.perform(put("/api/comptes/X")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("""
+                        {"solde":250.00,"dateOuverture":"2024-01-01"}
+                        """))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.solde").value(250.00));
+        mvc.perform(delete("/api/comptes/X")).andExpect(status().isNoContent());
+        mvc.perform(get("/api/comptes/X")).andExpect(status().isNotFound());
     }
 
     private ResultActions virer(String source, String destination, String montant) throws Exception {

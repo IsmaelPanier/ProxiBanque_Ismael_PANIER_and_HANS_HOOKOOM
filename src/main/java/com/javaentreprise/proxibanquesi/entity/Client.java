@@ -134,4 +134,9 @@ public class Client {
     public List<CarteBancaire> getCartes() {
         return List.copyOf(cartes);
     }
+
+    public void retirerCompte(Compte compte) {
+        if (compte == compteCourant) compteCourant = null;
+        if (compte == compteEpargne) compteEpargne = null;
+    }
 }

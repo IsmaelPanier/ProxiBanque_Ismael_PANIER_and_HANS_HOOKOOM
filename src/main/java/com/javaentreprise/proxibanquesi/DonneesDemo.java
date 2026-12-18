@@ -29,5 +29,7 @@ public class DonneesDemo implements CommandLineRunner {
         client.ouvrirCompteCourant(new CompteCourant("C001", new BigDecimal("2000.00"), LocalDate.now()));
         client.ouvrirCompteEpargne(new CompteEpargne("C002", new BigDecimal("5000.00"), LocalDate.now()));
         clientRepository.save(client);
+        clientRepository.save(new Client("Bernard", "Alex", null, null,
+                null, null, TypeClient.PARTICULIER));
     }
 }
