@@ -1,5 +1,7 @@
 package com.javaentreprise.proxibanquesi.repository;
 
-public interface CompteRepository {
-    // Accès aux comptes à définir plus tard.
+import com.javaentreprise.proxibanquesi.entity.Compte;
+import org.springframework.data.jpa.repository.JpaRepository;
+
+public interface CompteRepository extends JpaRepository<Compte, String> {
 }

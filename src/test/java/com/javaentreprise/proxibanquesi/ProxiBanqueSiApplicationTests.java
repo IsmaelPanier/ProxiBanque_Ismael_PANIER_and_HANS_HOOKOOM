@@ -10,7 +10,9 @@ import java.sql.Connection;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 @SpringBootTest
-@TestPropertySource(properties = "spring.datasource.url=jdbc:h2:mem:proxibanque-test")
+@TestPropertySource(properties = {
+        "spring.datasource.url=jdbc:h2:mem:proxibanque-test",
+        "spring.jpa.hibernate.ddl-auto=create-drop"})
 class ProxiBanqueSiApplicationTests {
     @Autowired DataSource dataSource;
 

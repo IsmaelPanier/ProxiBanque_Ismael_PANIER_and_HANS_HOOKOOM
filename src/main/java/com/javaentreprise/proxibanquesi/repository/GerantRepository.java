@@ -1,5 +1,7 @@
 package com.javaentreprise.proxibanquesi.repository;
 
-public interface GerantRepository {
-    // Accès aux gérants à définir plus tard.
+import com.javaentreprise.proxibanquesi.entity.Gerant;
+import org.springframework.data.jpa.repository.JpaRepository;
+
+public interface GerantRepository extends JpaRepository<Gerant, Long> {
 }

@@ -4,16 +4,35 @@ Socle Spring Boot basé sur le [diagramme de classes](docs/ProxiBanqueSI_diagram
 
 ## Structure
 
-- `entity` : classes, attributs, héritages et associations du diagramme.
-- `repository` : interfaces vides pour la future couche d'accès aux données.
-- `service` : classe d'accueil de la future logique métier.
-- `controller` : contrôleur REST préparé sous `/api`, sans endpoint.
+- `entity` : entités JPA du diagramme et règles métier (débit, crédit, découvert, limites).
+- `repository` : interfaces Spring Data JPA.
+- `service` : `BanqueService` (consultation d'un compte et virement transactionnel).
+- `controller` : `BanqueController` (endpoints REST), objets de requête et de réponse.
 
-Les méthodes présentes dans le diagramme (`ajouterClient`, `crediter`, `debiter`, `desactiver`) sont seulement des signatures. Elles lèvent `UnsupportedOperationException` tant qu'elles ne sont pas développées.
+## Cas métier : virement de compte à compte
+
+Au premier démarrage, deux comptes de démonstration sont créés : `C001` (courant, 2 000 €, découvert autorisé de 1 000 €) et `C002` (épargne, 5 000 €, sans découvert).
+
+```http
+POST http://localhost:8080/api/virements
+Content-Type: application/json
+
+{"numeroSource": "C001", "numeroDestination": "C002", "montant": 500.00}
+```
+
+Réponse : `Virement effectué`
+
+Pour vérifier un solde : `GET http://localhost:8080/api/comptes/C001`.
+
+En cas de refus (solde insuffisant, montant invalide, compte introuvable), l'API renvoie une erreur 500 et aucun solde n'est modifié.
 
 ## H2
 
-La connexion H2 locale est configurée dans `src/main/resources/application.properties`. La base est stockée dans `data/`, dossier ignoré par Git. Aucun schéma de tables ni accès aux données n'est encore créé.
+Hibernate génère le schéma à partir des entités (`ddl-auto=update`). La base est stockée dans `data/`, dossier ignoré par Git. Pour repartir des données de démonstration, arrêter l'application et supprimer ce dossier.
 
-Sous Windows, avec un JDK installé : `mvnw.cmd spring-boot:run`.
-Pour vérifier le démarrage et la connexion H2 : `mvnw.cmd test`.
+## Lancer le projet
+
+Avec un JDK 17 ou plus récent :
+
+- Windows : `mvnw.cmd spring-boot:run`, tests avec `mvnw.cmd test`
+- Linux / macOS : `sh mvnw spring-boot:run`, tests avec `sh mvnw test`

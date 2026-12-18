@@ -1,5 +1,7 @@
 package com.javaentreprise.proxibanquesi.repository;
 
-public interface ConseillerRepository {
-    // Accès aux conseillers à définir plus tard.
+import com.javaentreprise.proxibanquesi.entity.Conseiller;
+import org.springframework.data.jpa.repository.JpaRepository;
+
+public interface ConseillerRepository extends JpaRepository<Conseiller, Long> {
 }
